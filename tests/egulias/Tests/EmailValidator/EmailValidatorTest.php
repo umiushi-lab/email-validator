@@ -65,6 +65,11 @@ class EmailValidatorTest extends \PHPUnit_Framework_TestCase
             array('test@email$'),
             array('test@email.com.au'),
             array('1500111@профи-инвест.рф'),
+            // folded line breaks stay valid (GHSA-gqww-hx7q-rvqm)
+            array("\"exam\r\n ple\"@example.com"),
+            array("example(exam\r\n\tple)@example.com"),
+            array('example@[127.0.0.1]'),
+            array('example@[IPv6:2001:0db8:85a3:0000:0000:8a2e:0370:7334]'),
         );
     }
 
@@ -172,6 +177,22 @@ class EmailValidatorTest extends \PHPUnit_Framework_TestCase
             array(EmailValidator::ERR_CR_NO_LF, "example@exa\rmple.co.uk"),
             array(EmailValidator::ERR_CR_NO_LF, "example@[\r]"),
             array(EmailValidator::ERR_CR_NO_LF, "exam\rple@example.co.uk"),
+            // GHSA-9h5m-6mj8-8r36: nothing may follow a domain literal
+            array(EmailValidator::ERR_EXPECTING_ATEXT, "example@[127.0.0.1]\r\nRCPT TO:<x@example.com>"),
+            array(EmailValidator::ERR_EXPECTING_ATEXT, "example@[127.0.0.1]\r\n x"),
+            array(EmailValidator::ERR_EXPECTING_ATEXT, 'example@[127.0.0.1]example'),
+            // GHSA-gqww-hx7q-rvqm: unfolded CRLF in a quoted local part, a comment and a domain literal
+            array(EmailValidator::ERR_FWS_CRLF_END, "\"exam\r\nple\"@example.co.uk"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "\"example\r\n\"@example.co.uk"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "example(exam\r\nple)@example.co.uk"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "example(example\r\n)@example.co.uk"),
+            array(EmailValidator::ERR_FWS_CRLF_X2, "example(\r\n\r\n)@example.co.uk"),
+            array(EmailValidator::ERR_EXPECTING_CTEXT, "example(exam\nple)@example.co.uk"),
+            array(EmailValidator::ERR_EXPECTING_CTEXT, "example(exam\rple)@example.co.uk"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "example@(exam\r\nple)example.co.uk"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "example@example.co.uk(exam\r\nple)"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "example@[127.0.0.1\r\nexample]"),
+            array(EmailValidator::ERR_FWS_CRLF_END, "example@[127.0.0.1\r\n]"),
         );
     }
 

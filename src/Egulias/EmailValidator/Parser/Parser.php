@@ -53,6 +53,7 @@ abstract class Parser
             }
             $this->warnEscaping();
             $this->lexer->moveNext();
+            $this->checkLineBreakInComment();
         }
 
         $this->lexer->moveNext();
@@ -63,6 +64,18 @@ abstract class Parser
         if ($this->lexer->isNextToken(EmailLexer::S_AT)) {
             $this->warnings[] = EmailValidator::DEPREC_CFWS_NEAR_AT;
         }
+    }
+
+    /**
+     * A line break inside a comment is only allowed as folding white space (CRLF followed by a space or a tab).
+     */
+    protected function checkLineBreakInComment()
+    {
+        if ($this->lexer->token['type'] === EmailLexer::S_CR || $this->lexer->token['type'] === EmailLexer::S_LF) {
+            throw new \InvalidArgumentException('ERR_EXPECTING_CTEXT');
+        }
+
+        $this->checkCRLFInFWS();
     }
 
     protected function isUnclosedComment()
