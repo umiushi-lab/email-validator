@@ -80,6 +80,8 @@ class LocalPart extends Parser
 
         while ($this->lexer->token['type'] !== EmailLexer::S_DQUOTE && $this->lexer->token) {
             $parseAgain = false;
+            $this->checkCRLFInFWS();
+
             if (isset($special[$this->lexer->token['type']]) && $setSpecialsWarning) {
                 $this->warnings[] = EmailValidator::CFWS_FWS;
                 $setSpecialsWarning = false;

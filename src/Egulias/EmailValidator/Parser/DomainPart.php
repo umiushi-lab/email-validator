@@ -179,6 +179,13 @@ class DomainPart extends Parser
                 throw new \InvalidArgumentException('ERR_EXPECTING_DTEXT');
             }
 
+            $this->checkCRLFInFWS();
+
+            // Nothing may follow the closing bracket
+            if ($this->lexer->token['type'] === EmailLexer::S_CLOSEBRACKET && null !== $this->lexer->lookahead) {
+                throw new \InvalidArgumentException('ERR_EXPECTING_ATEXT');
+            }
+
             if ($this->lexer->token['type'] === EmailLexer::INVALID ||
                 $this->lexer->token['type'] === EmailLexer::C_DEL   ||
                 $this->lexer->token['type'] === EmailLexer::S_LF
@@ -329,6 +336,7 @@ class DomainPart extends Parser
         while (!$this->lexer->isNextToken(EmailLexer::S_CLOSEPARENTHESIS)) {
             $this->warnEscaping();
             $this->lexer->moveNext();
+            $this->checkLineBreakInComment();
         }
 
         $this->lexer->moveNext();
